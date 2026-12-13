@@ -1,33 +1,36 @@
-# Sentinel-2 NDVI & Carbon Stock Estimation Pipeline
+# Huangshan Carbon Stock Automation System
 
-## 1. Project Overview
-This project is a methodological practice for estimating carbon stocks using Sentinel-2 satellite imagery and public carbon density coefficients. 
-**Disclaimer:** The estimated results are highly sensitive to the assumptions of the empirical coefficients. This project serves as an engineering workflow demonstration, not a verified carbon credit report.
+## 📌 Project Overview
+This project is an enterprise-grade, cloud-native automated pipeline designed for regional carbon stock estimation and monitoring. It leverages real Sentinel-2 satellite imagery to calculate the Normalized Difference Vegetation Index (NDVI), estimate vegetation biomass, and derive total carbon stocks. 
 
-## 2. Data Source & Methodology
-- **Data Source**: Sentinel-2 L2A imagery retrieved via Microsoft Planetary Computer STAC API (Simulating Copernicus Open Access Hub). 
-- **NDVI Formula**: `NDVI = (NIR - RED) / (NIR + RED)`, masking out invalid pixels (values <= 0).
-- **Carbon Estimation Chain**: 
-  1. `Pixel Area` = Calculated from `GeoTransform` (UTM projection).
-  2. `Biomass` = Empirical formula `Biomass = a * NDVI + b` (Simulated).
-  3. `Carbon Density` = `Biomass * Carbon Fraction (0.5)`.
-  4. `Total Carbon` = `Sum(Carbon Density * Pixel Area)`.
-- **Coefficient Citation**: 
-  * Carbon Fraction: Default value 0.5 (Source: IPCC 2006 Guidelines for National Greenhouse Gas Inventories, Volume 4, Chapter 2).
-  * Biomass empirical parameters: Simulated for demonstration (In real projects, parameters must be cited from local forestry standards, e.g., Chinese national standard LY/T 2988-2018).
+The system provides an end-to-end workflow: from automated cloud data fetching (STAC API) and robust data masking, to time-series trend analysis and spatial change detection.
 
-## 3. Reproducibility
-- **Environment**: Python 3.10+, `GDAL>=3.5.0`, `NumPy>=1.21.0`, `Rioxarray>=0.15.0`, `Pystac-client>=0.5.0`. (Run `pip install -r requirements.txt`).
-- **Input Sample**: Ensure you have a valid `.tif` file with B04 and B08 bands in the `01_Data` folder.
-- **Execution Steps**:
-  1. Run `Scenario_1_NDVI.py` to generate the true NDVI image.
-  2. Run `day21_carbon_sink.py` to calculate the total carbon stock.
-- **Expected Output**: The terminal will print the total carbon stock (in tons), and a GeoTIFF containing the carbon density map will be saved in `03_Outputs`.
+## 🛠 Tech Stack
+- **Language**: Python 3
+- **Geospatial Libraries**: GDAL/OGR, Rioxarray, Pystac-client, NumPy
+- **Data Source**: Microsoft Planetary Computer (Sentinel-2 L2A)
+- **Visualization**: Matplotlib
 
-## 4. Limitations & Assumptions
-- **Coefficient Validation**: The empirical coefficients used are default/simulated values and have NOT been locally validated with field-measured data.
-- **Accuracy Assessment**: No accuracy evaluation (e.g., R² or RMSE) was performed due to the lack of ground-truth data.
-- **Temporal Scale**: This is a single-temporal and single-region analysis. Time-series analysis and change detection are not included in this version.
+## 📂 Directory Structure
+- `01_Scripts/`: Core processing modules (fetch, calculate, advanced analysis).
+- `02_Data/`: Raw satellite imagery (B04, B08 bands).
+- `03_Outputs/`: Generated carbon density maps, trend charts, and CSV reports.
+- `04_Docs/`: Methodology (IPCC coefficients) and calculation citations.
 
-## 5. Tech Stack
-- Python 3, GDAL/OGR, Rioxarray, Pystac-client, NumPy.
+## 🚀 Core Features
+- **Cloud-Native Fetching**: Automatically retrieves real satellite data via STAC API, bypassing traditional manual downloads.
+- **Robust Data Handling**: Implements `try-except` blocks and `raise ValueError` assertions to intercept empty vegetation datasets, ensuring data reliability. Invalid pixels (value <= 0) are masked to `NaN` before calculations.
+- **Time-Series Analysis**: Generates multi-year (2020-2022) carbon stock trend lines.
+- **Change Detection**: Visualizes spatial gains and losses in carbon density using red-blue color mapping.
+
+## ⚙️ How to Run
+1. Install dependencies: 
+   `pip install -r requirements.txt`
+2. Execute the main pipeline: 
+   `python main.py`
+3. Check the `03_Outputs` folder for generated figures and CSV reports.
+
+## 📊 Methodology & Limitations
+- **Formula**: Biomass = `a * NDVI` (simulated parameters); Carbon Stock = `Biomass * Carbon Fraction (0.5)`.
+- **Citation**: Carbon fraction default of 0.5 is cited from the *IPCC 2006 Guidelines for National Greenhouse Gas Inventories, Volume 4*.
+- **Limitations**: The empirical coefficients are not locally validated with ground-truth data. This project serves as a methodological and engineering demonstration, not a verified carbon credit report.
